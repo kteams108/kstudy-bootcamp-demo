@@ -38,14 +38,30 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def create_app() -> Flask:
+def create_app(root_path: str = None) -> Flask:
     """
     Application Factory Pattern.
     Instead of creating the Flask app at the top level, we wrap it in a
     function. This makes it easier to test and configure for different
     environments (e.g. local development vs live production server).
+
+    WHY root_path EXISTS:
+    ---------------------
+    On Vercel, our entry point is api/index.py but the templates/ folder
+    lives at the project root. Flask normally resolves the template folder
+    relative to the calling file — so without an explicit path it fails on
+    Vercel. Passing root_path as an absolute path fixes this on any server.
+
+    Args:
+        root_path: Absolute path to the project root. None = local default.
     """
-    app = Flask(__name__)
+    if root_path:
+        # Tell Flask EXACTLY where to find templates — critical for Vercel
+        template_dir = os.path.join(root_path, 'templates')
+        app = Flask(__name__, template_folder=template_dir)
+    else:
+        # Default behaviour — works fine when you run: python app.py locally
+        app = Flask(__name__)
 
 
     # ── ROUTE: Home Page ──────────────────────────────────────────────────────
