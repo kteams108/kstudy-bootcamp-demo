@@ -1,0 +1,2401 @@
+<!--
+=============================================================================
+  AI Career Mentor — Frontend (index.html)
+=============================================================================
+  This is the single HTML file that the browser loads and displays.
+  It contains three things in one file:
+    1. HTML  — the structure (what elements exist on the page)
+    2. CSS   — the styling (how those elements look)
+    3. JS    — the behaviour (what happens when the user interacts)
+
+  KEY CONCEPTS FOR STUDENTS:
+  ---------------------------
+  - HTML:    HyperText Markup Language — describes the page structure using "tags"
+  - CSS:     Cascading Style Sheets — controls colours, layout, fonts, animations
+  - JS:      JavaScript — makes the page interactive (click handlers, fetch, etc.)
+  - Fetch:   A built-in browser function for making HTTP requests to our server
+  - DOM:     Document Object Model — the browser's live "tree" of page elements;
+             JavaScript reads and modifies the DOM to update what you see
+=============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport meta tag makes the page scale correctly on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Career Mentor · Find Your Path</title>
+
+  <!-- Google Fonts — we load two fonts:
+       - DM Serif Display: elegant serif for headlines (the "DM" stands for DeepMind)
+       - Plus Jakarta Sans: clean, modern sans-serif for body text               -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================================================================
+       CSS RESET & ROOT VARIABLES
+       - The * selector targets every element on the page
+       - CSS variables (--name: value) let us define colours/sizes once and reuse
+         them throughout, so changing one variable updates the whole design
+    =========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box; /* width/height include padding and border — much saner */
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Brand colours */
+      --blue-deep:   #1a2b6d;
+      --blue-mid:    #2041c3;
+      --blue-bright: #3b5bdb;
+      --blue-light:  #6384f5;
+      --blue-pale:   #dce7ff;
+
+      /* Neutral colours */
+      --white:    #ffffff;
+      --gray-50:  #f8f9fc;
+      --gray-100: #eef1f8;
+      --gray-200: #dde2ef;
+      --gray-300: #c8cfdf;
+      --gray-400: #9ba5c0;
+      --gray-600: #5a6482;
+      --gray-800: #232b45;
+
+      /* Accent & status colours */
+      --accent:     #0ecfb0;
+      --accent-dim: #0ab399;
+      --danger:     #f04b6b;
+      --amber:      #f59e0b;
+
+      /* Spacing & shape */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+
+      /* Shadows */
+      --shadow-card:  0 2px 16px rgba(26,43,109,0.07), 0 1px 3px rgba(26,43,109,0.04);
+      --shadow-hover: 0 8px 32px rgba(59,91,219,0.16), 0 2px 8px rgba(59,91,219,0.09);
+
+      /* Transition: shorthand for smooth animations on hover/focus */
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;       /* vertical centre */
+      justify-content: center;   /* horizontal centre */
+      padding: 20px;
+      color: var(--gray-800);
+    }
+
+    /* =========================================================================
+       MAIN CARD — Two-column grid layout
+       grid-template-columns: defines the widths of the two columns
+    ========================================================================= */
+    .card {
+      display: grid;
+      grid-template-columns: 320px 1fr; /* fixed sidebar | flexible panel */
+      width: 100%;
+      max-width: 1000px;
+      min-height: 640px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow:
+        0 32px 80px rgba(26,43,109,0.18),
+        0 4px 16px rgba(26,43,109,0.09);
+    }
+
+    /* =========================================================================
+       LEFT SIDEBAR — decorative panel with brand info + step tracker
+    ========================================================================= */
+    .sidebar {
+      background: linear-gradient(160deg, var(--blue-mid) 0%, var(--blue-deep) 55%, #0d1640 100%);
+      padding: 44px 32px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative glowing circles using CSS pseudo-elements (::before / ::after).
+       Pseudo-elements let us add visual decorations without extra HTML tags. */
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,132,245,0.22) 0%, transparent 70%);
+      top: -60px; right: -60px;
+      animation: pulse-glow 4s ease-in-out infinite;
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14,207,176,0.18) 0%, transparent 70%);
+      bottom: 40px; left: -30px;
+      animation: pulse-glow 5.5s ease-in-out infinite reverse;
+    }
+
+    /* Keyframe animation — defines how the glow slowly breathes in/out */
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1);    opacity: 0.8; }
+      50%       { transform: scale(1.18); opacity: 1;   }
+    }
+
+    /* Logo in top-left corner of sidebar */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 1; /* stacks above the pseudo-element circles */
+    }
+
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .logo-icon svg { color: white; }
+
+    .logo-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.88);
+      letter-spacing: 0.05em;
+    }
+
+    /* Main sidebar headline uses DM Serif Display for visual impact */
+    .sidebar-headline {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.85rem;
+      line-height: 1.22;
+      color: white;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar-headline em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .sidebar-sub {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.58);
+      line-height: 1.6;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Step tracker (vertical list of steps with connecting line) ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 20px;
+      position: relative;
+    }
+
+    /* The vertical line connecting steps — drawn using ::before pseudo-element */
+    .step-item:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 12px;
+      top: 26px;
+      width: 1px;
+      height: calc(100% - 10px);
+      background: rgba(255,255,255,0.12);
+      transition: background var(--transition);
+    }
+
+    /* Completed steps get a coloured connector line */
+    .step-item.done:not(:last-child)::before { background: rgba(14,207,176,0.45); }
+    .step-item.active:not(:last-child)::before { background: rgba(14,207,176,0.2); }
+
+    .step-dot {
+      width: 25px; height: 25px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .step-item.active .step-dot {
+      border-color: var(--accent);
+      background: rgba(14,207,176,0.18);
+      color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(14,207,176,0.12);
+    }
+
+    .step-item.done .step-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--blue-deep);
+    }
+
+    .step-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-top: 3px;
+      transition: color var(--transition);
+    }
+
+    .step-item.active .step-label,
+    .step-item.done  .step-label { color: rgba(255,255,255,0.85); }
+
+    .step-desc {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.25);
+      margin-top: 1px;
+      transition: color var(--transition);
+    }
+
+    .step-item.active .step-desc { color: rgba(255,255,255,0.48); }
+
+    /* Pulsing "live" badge at the bottom of the sidebar */
+    .live-badge {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      padding: 7px 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pulse-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* The spreading ring animation on the pulse dot */
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.35;
+      animation: ping 1.6s ease-in-out infinite;
+    }
+
+    @keyframes ping {
+      0%  { transform: scale(1);   opacity: 0.35; }
+      70% { transform: scale(2.2); opacity: 0;    }
+      100%{ transform: scale(2.2); opacity: 0;    }
+    }
+
+    .live-text {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.62);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       RIGHT PANEL — contains the multi-step form and result screen
+    ========================================================================= */
+    .panel {
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Thin progress bar at the very top of the panel */
+    .progress-bar-wrap {
+      height: 3px;
+      background: var(--gray-100);
+      flex-shrink: 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-bright), var(--accent));
+      border-radius: 0 3px 3px 0;
+      /* CSS transition: smoothly animate width changes over 0.5 seconds */
+      transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Scrollable content area containing all scenes */
+    .scenes {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 40px 28px;
+      overflow: hidden;
+    }
+
+    /* ── Scene system ──
+       Each "scene" is a step in the form. Only the .active one is visible.
+       When switching scenes we add a CSS animation (scene-in / scene-out). */
+    .scene {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      /* Animation plays once when the scene becomes active */
+      animation: scene-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .scene.active { display: flex; }
+
+    @keyframes scene-in {
+      from { opacity: 0; transform: translateX(16px); }
+      to   { opacity: 1; transform: translateX(0);    }
+    }
+
+    /* Scene header elements */
+    .scene-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--blue-bright);
+      margin-bottom: 7px;
+    }
+
+    .scene-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--gray-800);
+      line-height: 1.22;
+      margin-bottom: 6px;
+    }
+
+    .scene-sub {
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      margin-bottom: 24px;
+      line-height: 1.55;
+      max-width: 460px;
+    }
+
+    /* Mobile step progress dots */
+    .mobile-step-bar {
+      display: none; /* shown only on mobile via media query below */
+      gap: 5px;
+      margin-bottom: 22px;
+    }
+
+    .mob-dot {
+      height: 3px;
+      border-radius: 3px;
+      background: var(--gray-200);
+      flex: 1;
+      transition: background var(--transition);
+    }
+
+    .mob-dot.active, .mob-dot.done { background: var(--blue-bright); }
+
+    /* =========================================================================
+       FORM COMPONENTS
+    ========================================================================= */
+
+    /* Generic field wrapper with label + input + error */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    /* Base input style — shared by text inputs, selects, and textareas */
+    .field-input {
+      width: 100%;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+      padding: 11px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--gray-800);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .field-input::placeholder { color: var(--gray-400); }
+
+    /* :focus pseudo-class targets the element when the user clicks into it */
+    .field-input:focus {
+      border-color: var(--blue-bright);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(59,91,219,0.1);
+    }
+
+    .field-input.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(240,75,107,0.08);
+    }
+
+    textarea.field-input {
+      resize: none;
+      line-height: 1.6;
+      min-height: 100px;
+    }
+
+    /* Native <select> dropdown with custom arrow */
+    select.field-input {
+      appearance: none; /* removes browser default styling */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%239ba5c0' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    /* ── Clickable option cards (used for personality, work style, etc.) ── */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Three-column variant for work style */
+    .options-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+    .option-card {
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      background: var(--gray-50);
+      padding: 14px 14px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      user-select: none;    /* prevents text from being selected on click */
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle gradient overlay on hover using ::before pseudo-element */
+    .option-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(59,91,219,0.04), rgba(14,207,176,0.03));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .option-card:hover { border-color: var(--blue-light); box-shadow: var(--shadow-hover); }
+    .option-card:hover::before { opacity: 1; }
+
+    /* Selected state — solid blue border + checkmark */
+    .option-card.selected {
+      border-color: var(--blue-bright);
+      background: rgba(59,91,219,0.04);
+      box-shadow: 0 0 0 1px var(--blue-bright), var(--shadow-hover);
+    }
+
+    .option-icon-wrap {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: var(--blue-pale);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .option-card.selected .option-icon-wrap { background: var(--blue-bright); }
+    .option-card.selected .option-icon-wrap svg { color: white; }
+    .option-icon-wrap svg { color: var(--blue-bright); transition: color var(--transition); }
+
+    .option-label { font-size: 0.82rem; font-weight: 600; color: var(--gray-800); flex: 1; }
+    .option-sublabel { font-size: 0.68rem; color: var(--gray-400); margin-top: 1px; }
+
+    /* Circular tick badge */
+    .check-badge {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gray-300);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+
+    .option-card.selected .check-badge {
+      border-color: var(--blue-bright);
+      background: var(--blue-bright);
+    }
+
+    .check-badge svg { display: none; }
+    .option-card.selected .check-badge svg { display: block; }
+
+    /* ── Tag chip input (used for subjects) ── */
+    .tag-input-wrap {
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap; /* chips wrap onto new lines */
+      gap: 6px;
+      cursor: text;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      min-height: 48px;
+      align-items: flex-start;
+    }
+
+    .tag-input-wrap:focus-within {
+      border-color: var(--blue-bright);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(59,91,219,0.1);
+    }
+
+    /* Individual subject tag chip */
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--blue-pale);
+      color: var(--blue-deep);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 8px 3px 10px;
+      border-radius: 50px;
+      /* Entrance animation for each new chip */
+      animation: chip-pop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes chip-pop {
+      from { transform: scale(0.75); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .tag-remove {
+      background: none; border: none;
+      cursor: pointer;
+      color: var(--blue-mid);
+      display: flex;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* The invisible text input inside the tag wrap */
+    .tag-text-input {
+      border: none; outline: none;
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.86rem;
+      color: var(--gray-800);
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .tag-text-input::placeholder { color: var(--gray-400); }
+
+    /* Quick-add suggestion pills below the tag input */
+    .tag-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-pill-btn {
+      border: 1px solid var(--gray-200);
+      background: white;
+      border-radius: 50px;
+      padding: 4px 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tag-pill-btn:hover {
+      border-color: var(--blue-bright);
+      color: var(--blue-bright);
+      background: var(--blue-pale);
+    }
+
+    /* Error message — hidden by default, shown via .show class */
+    .error-msg {
+      font-size: 0.72rem;
+      color: var(--danger);
+      display: none; /* hides by default */
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .error-msg.show { display: flex; } /* JS adds/removes this class */
+
+    /* =========================================================================
+       NAVIGATION BUTTONS
+    ========================================================================= */
+
+    /* Bottom nav row with back + continue buttons */
+    .scene-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--gray-100);
+      flex-shrink: 0;
+    }
+
+    /* Ghost (secondary) button */
+    .btn-ghost {
+      background: none;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 9px 18px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .btn-ghost:hover { border-color: var(--gray-400); color: var(--gray-800); }
+
+    /* Primary (main action) button */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-bright), var(--blue-mid));
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 24px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: all var(--transition);
+      box-shadow: 0 4px 16px rgba(59,91,219,0.32);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(59,91,219,0.42);
+    }
+
+    .btn-primary:active  { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Loading spinner inside the primary button */
+    .btn-spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none; /* shown when .loading is added to the button */
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-primary.loading .btn-spinner { display: block; }
+    .btn-primary.loading .btn-arrow   { display: none; }
+
+    /* =========================================================================
+       RESULT SCREEN COMPONENTS
+    ========================================================================= */
+
+    /* Top bar of the result screen (avatar + name + restart button) */
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .result-avatar {
+      width: 42px; height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue-bright), var(--blue-mid));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .result-avatar svg { color: white; }
+
+    .result-meta-name { font-size: 0.84rem; font-weight: 700; }
+    .result-meta-sub  { font-size: 0.7rem;  color: var(--gray-400); margin-top: 1px; }
+
+    /* Scrollable container for all result cards */
+    .result-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+      /* Custom scrollbar styling for Webkit browsers (Chrome, Safari) */
+      scrollbar-width: thin;
+      scrollbar-color: var(--gray-200) transparent;
+    }
+
+    .result-scroll::-webkit-scrollbar { width: 4px; }
+    .result-scroll::-webkit-scrollbar-track { background: transparent; }
+    .result-scroll::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+
+    /* Greeting banner at the top of results */
+    .result-greeting {
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.55;
+      font-weight: 500;
+      /* Staggered entrance animation */
+      opacity: 0;
+      transform: translateY(8px);
+      animation: card-reveal 0.4s ease forwards;
+    }
+
+    /* Reusable entrance animation — used on all result cards */
+    @keyframes card-reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section label above career cards and roadmap */
+    .result-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gray-400);
+      opacity: 0;
+      animation: card-reveal 0.4s ease forwards;
+    }
+
+    /* ── Career path cards ── */
+    .career-card {
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: card-reveal 0.4s ease forwards;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .career-card:hover {
+      border-color: var(--blue-light);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .career-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px 10px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    /* Coloured icon circle for each career */
+    .career-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: var(--blue-pale);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .career-card:hover .career-icon { background: var(--blue-bright); }
+    .career-card:hover .career-icon svg { color: white; }
+    .career-icon svg { color: var(--blue-bright); transition: color var(--transition); }
+
+    .career-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      flex: 1;
+    }
+
+    /* "Path N" badge */
+    .career-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--blue-bright);
+      background: var(--blue-pale);
+      padding: 3px 9px;
+      border-radius: 50px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .career-body { padding: 10px 15px 13px; }
+
+    .career-why {
+      font-size: 0.79rem;
+      color: var(--gray-600);
+      line-height: 1.58;
+      margin-bottom: 10px;
+    }
+
+    .skills-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gray-400);
+      margin-bottom: 6px;
+    }
+
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .skill-chip {
+      background: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      border-radius: 50px;
+      padding: 3px 11px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      transition: all var(--transition);
+    }
+
+    .skill-chip:hover {
+      background: var(--blue-pale);
+      border-color: var(--blue-light);
+      color: var(--blue-deep);
+    }
+
+    /* =========================================================================
+       VISUAL ROADMAP — Phase timeline
+       Uses a vertical left border as the timeline "track"
+    ========================================================================= */
+    .roadmap-wrap {
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: card-reveal 0.4s ease forwards;
+      box-shadow: var(--shadow-card);
+    }
+
+    .roadmap-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .roadmap-header-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--blue-bright), var(--blue-mid));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .roadmap-header-icon svg { color: white; }
+
+    .roadmap-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .roadmap-sub {
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      margin-top: 1px;
+    }
+
+    /* The track + phases container */
+    .roadmap-phases {
+      padding: 16px 16px 16px 0;
+      /* Left padding creates space for the timeline track */
+      border-left: none;
+      position: relative;
+    }
+
+    /* Phase colours — each phase gets a different accent */
+    :root {
+      --phase-1: #3b5bdb;
+      --phase-2: #7c3aed;
+      --phase-3: #0891b2;
+      --phase-4: #059669;
+    }
+
+    .phase-item {
+      display: flex;
+      gap: 14px;
+      padding: 0 0 20px 0;
+      position: relative;
+      /* Staggered entrance animation — delay increases per phase */
+    }
+
+    .phase-item:last-child { padding-bottom: 0; }
+
+    /* Left side: number bubble + vertical line */
+    .phase-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 40px;
+      flex-shrink: 0;
+      padding-left: 16px;
+    }
+
+    .phase-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Phase colour variants */
+    .phase-item[data-phase="1"] .phase-num { background: var(--phase-1); }
+    .phase-item[data-phase="2"] .phase-num { background: var(--phase-2); }
+    .phase-item[data-phase="3"] .phase-num { background: var(--phase-3); }
+    .phase-item[data-phase="4"] .phase-num { background: var(--phase-4); }
+
+    /* Vertical connecting line between phase bubbles */
+    .phase-line {
+      width: 2px;
+      flex: 1;
+      margin-top: 4px;
+      border-radius: 2px;
+      min-height: 20px;
+    }
+
+    .phase-item[data-phase="1"] .phase-line { background: linear-gradient(to bottom, var(--phase-1), var(--phase-2)); }
+    .phase-item[data-phase="2"] .phase-line { background: linear-gradient(to bottom, var(--phase-2), var(--phase-3)); }
+    .phase-item[data-phase="3"] .phase-line { background: linear-gradient(to bottom, var(--phase-3), var(--phase-4)); }
+    .phase-item[data-phase="4"] .phase-line { display: none; } /* no line after last phase */
+
+    /* Right side: phase content */
+    .phase-right { flex: 1; padding-bottom: 4px; }
+
+    .phase-duration {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 3px;
+    }
+
+    .phase-item[data-phase="1"] .phase-duration { color: var(--phase-1); }
+    .phase-item[data-phase="2"] .phase-duration { color: var(--phase-2); }
+    .phase-item[data-phase="3"] .phase-duration { color: var(--phase-3); }
+    .phase-item[data-phase="4"] .phase-duration { color: var(--phase-4); }
+
+    .phase-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 3px;
+    }
+
+    .phase-desc {
+      font-size: 0.76rem;
+      color: var(--gray-600);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    /* Expandable "What you'll learn" list */
+    .phase-learn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .phase-learn-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 0.75rem;
+      color: var(--gray-800);
+      line-height: 1.45;
+    }
+
+    /* Coloured bullet dot */
+    .phase-learn-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .phase-item[data-phase="1"] .phase-learn-dot { background: var(--phase-1); }
+    .phase-item[data-phase="2"] .phase-learn-dot { background: var(--phase-2); }
+    .phase-item[data-phase="3"] .phase-learn-dot { background: var(--phase-3); }
+    .phase-item[data-phase="4"] .phase-learn-dot { background: var(--phase-4); }
+
+    /* Milestone badge at the bottom of each phase */
+    .phase-milestone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .milestone-icon {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .phase-item[data-phase="1"] .milestone-icon { background: var(--phase-1); }
+    .phase-item[data-phase="2"] .milestone-icon { background: var(--phase-2); }
+    .phase-item[data-phase="3"] .milestone-icon { background: var(--phase-3); }
+    .phase-item[data-phase="4"] .milestone-icon { background: var(--phase-4); }
+    .milestone-icon svg { color: white; }
+
+    /* ── "Start This Week" call-to-action card ── */
+    .start-now-card {
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(14,207,176,0.08), rgba(14,207,176,0.04));
+      border: 1.5px solid rgba(14,207,176,0.28);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: card-reveal 0.4s ease forwards;
+    }
+
+    .start-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: rgba(14,207,176,0.18);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .start-icon svg { color: var(--accent-dim); }
+
+    .start-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-dim);
+      margin-bottom: 3px;
+    }
+
+    .start-text {
+      font-size: 0.82rem;
+      color: var(--gray-800);
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    /* Skeleton loader — shown while AI is fetching */
+    .skeleton-block {
+      border-radius: var(--radius-md);
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* The shimmer animation mimics content loading */
+    .skeleton-line {
+      height: 11px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+    }
+
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Restart button in the result header */
+    .btn-restart {
+      background: none;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-restart:hover { border-color: var(--blue-bright); color: var(--blue-bright); }
+
+    /* =========================================================================
+       MOBILE RESPONSIVE STYLES
+       @media queries apply styles only when the screen matches the condition.
+       max-width: 720px means: "on screens 720px wide or smaller"
+    ========================================================================= */
+    @media (max-width: 720px) {
+      body {
+        padding: 0;
+        align-items: flex-start;
+        background: white;
+      }
+
+      .card {
+        grid-template-columns: 1fr; /* single column on mobile */
+        min-height: 100dvh;          /* dvh = dynamic viewport height */
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      /* Collapsed sidebar on mobile — just the logo and headline */
+      .sidebar {
+        padding: 28px 22px 22px;
+        min-height: auto;
+      }
+
+      .sidebar-headline { font-size: 1.5rem; margin-bottom: 8px; }
+      .sidebar-sub      { margin-bottom: 0; }
+      .steps            { display: none; } /* hide step tracker on mobile */
+      .live-badge       { display: none; }
+
+      .scenes {
+        padding: 22px 20px 20px;
+      }
+
+      .mobile-step-bar { display: flex; } /* show mobile dots */
+
+      .options-grid           { grid-template-columns: 1fr; }
+      .options-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+      .phase-title { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- =========================================================================
+     PAGE LAYOUT — Two-column card
+     Left: sidebar (brand + step tracker)
+     Right: panel (multi-step form scenes + result)
+========================================================================= -->
+<div class="card">
+
+  <!-- ── LEFT SIDEBAR ── -->
+  <aside class="sidebar">
+
+    <!-- Brand logo -->
+    <div class="logo">
+      <div class="logo-icon">
+        <!-- SVG icon — layers icon representing "stacked paths/journeys" -->
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span class="logo-text">AI Career Mentor</span>
+    </div>
+
+    <h1 class="sidebar-headline">Discover Your <em>Perfect Path.</em></h1>
+    <p class="sidebar-sub">Five quick questions. One personalised roadmap. Tailored to who you actually are.</p>
+
+    <!-- Step tracker — JS updates active/done classes as the user moves through scenes -->
+    <div class="steps" id="sidebar-steps">
+      <div class="step-item active" data-step="0">
+        <div class="step-dot">1</div>
+        <div>
+          <div class="step-label">About You</div>
+          <div class="step-desc">Name &amp; location</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="1">
+        <div class="step-dot">2</div>
+        <div>
+          <div class="step-label">Your Personality</div>
+          <div class="step-desc">How you think &amp; work</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="2">
+        <div class="step-dot">3</div>
+        <div>
+          <div class="step-label">Your Dream</div>
+          <div class="step-desc">Impact &amp; work style</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="3">
+        <div class="step-dot">4</div>
+        <div>
+          <div class="step-label">Your Subjects</div>
+          <div class="step-desc">What you love learning</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="4">
+        <div class="step-dot">5</div>
+        <div>
+          <div class="step-label">Your Excitement</div>
+          <div class="step-desc">What fires you up</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="5">
+        <div class="step-dot">6</div>
+        <div>
+          <div class="step-label">Your Roadmap</div>
+          <div class="step-desc">AI-generated plan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="live-badge" style="margin-top: 32px;">
+      <div class="pulse-dot"></div>
+      <span class="live-text">Demo · Not formal career advice</span>
+    </div>
+  </aside>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="panel">
+
+    <!-- Progress bar fills as user advances (JS updates width) -->
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width: 16.6%"></div>
+    </div>
+
+    <div class="scenes">
+
+      <!-- Mobile step progress dots (hidden on desktop) -->
+      <div class="mobile-step-bar" id="mob-bar">
+        <div class="mob-dot active" id="mob-0"></div>
+        <div class="mob-dot" id="mob-1"></div>
+        <div class="mob-dot" id="mob-2"></div>
+        <div class="mob-dot" id="mob-3"></div>
+        <div class="mob-dot" id="mob-4"></div>
+        <div class="mob-dot" id="mob-5"></div>
+      </div>
+
+      <!-- ================================================================
+           SCENE 0: Name + Country
+      ================================================================ -->
+      <div class="scene active" id="scene-0">
+        <div class="scene-tag">Step 1 of 5</div>
+        <h2 class="scene-title">Let's start with you.</h2>
+        <p class="scene-sub">Tell us your name and where you're from — we'll use this to make your roadmap feel personal and locally relevant.</p>
+
+        <!-- Name field -->
+        <div class="field-group">
+          <label class="field-label" for="input-name">Your Name</label>
+          <input class="field-input" id="input-name" type="text"
+                 placeholder="e.g. Amara" maxlength="60" autocomplete="off" />
+          <div class="error-msg" id="err-name">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please enter your name.
+          </div>
+        </div>
+
+        <!-- Country field -->
+        <div class="field-group">
+          <label class="field-label" for="input-country">Country</label>
+          <select class="field-input" id="input-country">
+            <option value="" disabled selected>Select your country</option>
+            <option value="Nigeria">Nigeria</option>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Canada">Canada</option>
+            <option value="Ghana">Ghana</option>
+            <option value="Kenya">Kenya</option>
+            <option value="South Africa">South Africa</option>
+            <option value="India">India</option>
+            <option value="Australia">Australia</option>
+          </select>
+          <div class="error-msg" id="err-country">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please select your country.
+          </div>
+        </div>
+
+        <div class="scene-nav">
+          <div></div>
+          <button class="btn-primary" onclick="nextScene(0)">
+            Continue
+            <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SCENE 1: Personality Type
+      ================================================================ -->
+      <div class="scene" id="scene-1">
+        <div class="scene-tag">Step 2 of 5</div>
+        <h2 class="scene-title">What kind of person are you?</h2>
+        <p class="scene-sub">Your personality shapes the careers that will actually make you happy. Pick the one that feels most like you.</p>
+
+        <div class="field-group">
+          <label class="field-label">Personality Type</label>
+          <!-- data-value is what gets sent to the AI; JS reads it via el.dataset.value -->
+          <div class="options-grid">
+
+            <div class="option-card" data-value="Creative — I think in pictures, stories, and ideas. I love making things that didn't exist before." onclick="selectOption(this,'personality')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Creative</div>
+                <div class="option-sublabel">Ideas, art, stories</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Analytical — I love facts, data, logic, and solving complex problems step by step." onclick="selectOption(this,'personality')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Analytical</div>
+                <div class="option-sublabel">Logic, data, systems</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Social — I'm energised by people. I love talking, connecting, listening, and helping others." onclick="selectOption(this,'personality')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Social</div>
+                <div class="option-sublabel">People, talking, impact</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Hands-on — I learn by doing. I like building, fixing, making, and working with real things." onclick="selectOption(this,'personality')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Hands-On</div>
+                <div class="option-sublabel">Build, make, fix</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Leader — I naturally take charge, organise people, and love turning vision into reality." onclick="selectOption(this,'personality')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Leader</div>
+                <div class="option-sublabel">Organise, inspire, lead</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Investigator — I'm naturally curious, always asking why, and I love researching and discovering new things." onclick="selectOption(this,'personality')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Investigator</div>
+                <div class="option-sublabel">Research, discover, ask why</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+          </div>
+          <div class="error-msg" id="err-personality">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please pick your personality type.
+          </div>
+        </div>
+
+        <div class="scene-nav">
+          <button class="btn-ghost" onclick="prevScene(1)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back
+          </button>
+          <button class="btn-primary" onclick="nextScene(1)">
+            Continue
+            <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SCENE 2: Dream Impact + Work Style
+      ================================================================ -->
+      <div class="scene" id="scene-2">
+        <div class="scene-tag">Step 3 of 5</div>
+        <h2 class="scene-title">Your dream and how you work.</h2>
+        <p class="scene-sub">This tells us what kind of difference you want to make — and whether you want to make it alone or with others.</p>
+
+        <!-- Dream impact -->
+        <div class="field-group">
+          <label class="field-label">What impact do you most want to have?</label>
+          <div class="options-grid">
+
+            <div class="option-card" data-value="Help people directly — improve lives, heal, support, and care for others." onclick="selectOption(this,'dream_impact')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Help People</div>
+                <div class="option-sublabel">Heal, support, care</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Build and create — design, engineer, or produce things that didn't exist before." onclick="selectOption(this,'dream_impact')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Build Things</div>
+                <div class="option-sublabel">Design, engineer, create</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Express and inspire — make art, music, writing, or media that moves and motivates others." onclick="selectOption(this,'dream_impact')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Create &amp; Inspire</div>
+                <div class="option-sublabel">Art, media, expression</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Solve big problems — use research, science, or strategy to fix complex challenges in the world." onclick="selectOption(this,'dream_impact')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Solve Problems</div>
+                <div class="option-sublabel">Research, science, strategy</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Protect and serve — keep people safe, deliver justice, or defend what matters through law, security, or public service." onclick="selectOption(this,'dream_impact')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Protect &amp; Serve</div>
+                <div class="option-sublabel">Law, safety, justice</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Lead and grow — build a business, lead a team, or create economic opportunity and wealth." onclick="selectOption(this,'dream_impact')">
+              <div class="option-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Lead &amp; Grow</div>
+                <div class="option-sublabel">Business, teams, wealth</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+          </div>
+          <div class="error-msg" id="err-dream">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please choose your dream impact.
+          </div>
+        </div>
+
+        <!-- Work style -->
+        <div class="field-group">
+          <label class="field-label">How do you prefer to work?</label>
+          <div class="options-grid three-col">
+
+            <div class="option-card" data-value="Independently — I prefer working alone, at my own pace, with full ownership of my work." onclick="selectOption(this,'work_style')">
+              <div class="option-icon-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Alone</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="In a team — I love collaborating, bouncing ideas, and achieving things together with others." onclick="selectOption(this,'work_style')">
+              <div class="option-icon-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">In a Team</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+            <div class="option-card" data-value="Both — I like a mix: deep solo focus sometimes, and collaborative teamwork other times." onclick="selectOption(this,'work_style')">
+              <div class="option-icon-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="option-label">Both</div>
+              </div>
+              <div class="check-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+
+          </div>
+          <div class="error-msg" id="err-workstyle">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please pick a work style.
+          </div>
+        </div>
+
+        <div class="scene-nav">
+          <button class="btn-ghost" onclick="prevScene(2)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back
+          </button>
+          <button class="btn-primary" onclick="nextScene(2)">
+            Continue
+            <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SCENE 3: Favourite Subjects (tag chips)
+      ================================================================ -->
+      <div class="scene" id="scene-3">
+        <div class="scene-tag">Step 4 of 5</div>
+        <h2 class="scene-title">What do you love learning?</h2>
+        <p class="scene-sub">Add the subjects you enjoy. Type one and press Enter, or tap the quick-add suggestions below.</p>
+
+        <div class="field-group" style="flex:1;">
+          <label class="field-label">Your Favourite Subjects</label>
+
+          <!-- Tag input: chips appear inside this div as the user types -->
+          <div class="tag-input-wrap" id="tag-wrap"
+               onclick="document.getElementById('tag-text').focus()">
+            <!-- Chips are injected here by JavaScript -->
+            <input class="tag-text-input" id="tag-text"
+                   placeholder="Type a subject and press Enter..." />
+          </div>
+
+          <!-- Quick-add suggestion pills -->
+          <div class="tag-suggestions">
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Mathematics')">Mathematics</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Science')">Science</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('English')">English</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Art')">Art</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Music')">Music</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Technology')">Technology</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('History')">History</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Geography')">Geography</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Biology')">Biology</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Business')">Business</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Languages')">Languages</button>
+            <button class="tag-pill-btn" onclick="addTagSuggestion('Physical Education')">Physical Ed</button>
+          </div>
+
+          <div class="error-msg" id="err-subjects">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please add at least one subject.
+          </div>
+        </div>
+
+        <div class="scene-nav">
+          <button class="btn-ghost" onclick="prevScene(3)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back
+          </button>
+          <button class="btn-primary" onclick="nextScene(3)">
+            Continue
+            <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SCENE 4: What Excites You (open text)
+      ================================================================ -->
+      <div class="scene" id="scene-4">
+        <div class="scene-tag">Step 5 of 5</div>
+        <h2 class="scene-title">What genuinely excites you?</h2>
+        <p class="scene-sub">No right or wrong answer. What gets you fired up? Games, fashion, animals, travel, justice, music? Write freely — the more honest you are, the better your roadmap.</p>
+
+        <div class="field-group" style="flex:1; display:flex; flex-direction:column;">
+          <label class="field-label">Your Excitement</label>
+          <textarea class="field-input" id="input-excitement"
+                    style="flex:1; min-height:120px;"
+                    placeholder="e.g. I love watching documentaries about space and I spend hours designing clothes. I also get really excited when I can explain something complicated in a way that clicks for people."></textarea>
+          <div class="error-msg" id="err-excitement">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please describe what excites you.
+          </div>
+        </div>
+
+        <div class="scene-nav">
+          <button class="btn-ghost" onclick="prevScene(4)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back
+          </button>
+          <!-- generate-btn: JS adds .loading class to show spinner during API call -->
+          <button class="btn-primary" id="generate-btn" onclick="generateRoadmap()">
+            Generate My Roadmap
+            <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            <div class="btn-spinner"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SCENE 5: Result Screen
+      ================================================================ -->
+      <div class="scene" id="scene-5">
+
+        <!-- Header row: avatar + name + restart button -->
+        <div class="result-header">
+          <div class="result-avatar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="result-meta-name" id="result-name">Your Roadmap</div>
+            <div class="result-meta-sub">AI-generated · Tailored to your full profile</div>
+          </div>
+          <button class="btn-restart" onclick="restart()" style="margin-left:auto;">Start Over</button>
+        </div>
+
+        <!-- Scrollable result content — JS fills this with cards -->
+        <div class="result-scroll" id="result-box">
+          <!-- Skeleton loading placeholders (replaced by real content after API call) -->
+          <div class="skeleton-block">
+            <div class="skeleton-line" style="width:80%; height:14px;"></div>
+            <div class="skeleton-line" style="width:60%;"></div>
+          </div>
+          <div class="skeleton-block">
+            <div class="skeleton-line" style="width:55%; height:13px;"></div>
+            <div class="skeleton-line" style="width:88%;"></div>
+            <div class="skeleton-line" style="width:70%;"></div>
+          </div>
+          <div class="skeleton-block">
+            <div class="skeleton-line" style="width:65%; height:13px;"></div>
+            <div class="skeleton-line" style="width:82%;"></div>
+            <div class="skeleton-line" style="width:50%;"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /scenes -->
+  </div><!-- /panel -->
+</div><!-- /card -->
+
+
+<!-- =========================================================================
+     JAVASCRIPT — All interactivity lives here
+     This runs in the browser (not on the server). It:
+       - Handles form navigation (next/prev scene)
+       - Manages the tag chip input
+       - Calls our Flask /generate API
+       - Renders the result cards dynamically
+========================================================================= -->
+<script>
+
+// =============================================================================
+//  STATE — A single object that holds all the user's answers
+//  Instead of reading 10 different DOM elements every time, we keep a
+//  clean state object and update it as the user fills out the form.
+// =============================================================================
+const state = {
+  name:         '',
+  country:      '',
+  personality:  '',
+  dream_impact: '',
+  work_style:   '',
+  subjects:     [],   // Array of tag chip strings
+  excitement:   '',
+};
+
+// Tracks the subject tags separately so we can render/remove them
+const tags = [];
+
+// Total number of steps (scenes 0-4 = form; scene 5 = result)
+const TOTAL_STEPS = 6;
+
+
+// =============================================================================
+//  TAG CHIP SYSTEM
+//  Subjects are entered as interactive chips rather than a plain text input.
+//  The user types a subject and presses Enter → a chip is created.
+//  Clicking the × on a chip removes it.
+// =============================================================================
+const tagTextInput = document.getElementById('tag-text');
+const tagWrap      = document.getElementById('tag-wrap');
+
+// Listen for keystrokes in the tag text input
+tagTextInput.addEventListener('keydown', function(e) {
+  // Enter or comma → convert what's typed into a tag chip
+  if ((e.key === 'Enter' || e.key === ',') && tagTextInput.value.trim()) {
+    e.preventDefault();                    // prevent form submission on Enter
+    addTag(tagTextInput.value.trim());     // create the chip
+    tagTextInput.value = '';              // clear the input
+  }
+  // Backspace on empty input → remove the last chip
+  else if (e.key === 'Backspace' && !tagTextInput.value && tags.length) {
+    removeTag(tags.length - 1);
+  }
+});
+
+/**
+ * Add a new subject tag chip.
+ * @param {string} text - The subject name to add
+ */
+function addTag(text) {
+  // Clean up: remove commas (in case the user typed "Math, Science")
+  const clean = text.replace(/,/g, '').trim();
+  // Don't add empty strings or duplicates
+  if (!clean || tags.includes(clean)) return;
+  tags.push(clean);
+  renderTags(); // re-render the chip list
+}
+
+/**
+ * Quick-add a suggestion pill (called from onclick attributes in HTML).
+ * @param {string} text - The suggested subject
+ */
+function addTagSuggestion(text) {
+  addTag(text);
+  tagTextInput.focus(); // keep focus in the input for fast multi-select
+}
+
+/**
+ * Remove a tag chip by index.
+ * @param {number} i - Index in the tags array
+ */
+function removeTag(i) {
+  tags.splice(i, 1); // remove 1 element at index i
+  renderTags();
+}
+
+/**
+ * Re-render all tag chips from the tags[] array.
+ * We wipe existing chips and rebuild — simple and reliable.
+ */
+function renderTags() {
+  // Remove all existing chip elements from the DOM
+  tagWrap.querySelectorAll('.tag-chip').forEach(chip => chip.remove());
+
+  // Create a chip element for each tag
+  tags.forEach(function(text, i) {
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+
+    // Build the chip's inner HTML: text + remove button
+    chip.innerHTML = `
+      ${text}
+      <button class="tag-remove"
+              onclick="removeTag(${i})"
+              aria-label="Remove ${text}">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>`;
+
+    // Insert each chip BEFORE the text input so the input stays last
+    tagWrap.insertBefore(chip, tagTextInput);
+  });
+}
+
+
+// =============================================================================
+//  OPTION CARD SELECTION
+//  Personality, dream impact, and work style all use clickable cards.
+//  Each card has a data-value attribute with the descriptive text.
+//  Selecting a card stores that value in the state object.
+// =============================================================================
+
+/**
+ * Select an option card and update state.
+ * @param {Element} el    - The clicked card element
+ * @param {string}  field - Which state field to update ('personality', 'dream_impact', 'work_style')
+ */
+function selectOption(el, field) {
+  // Deselect all sibling cards in the same grid
+  el.closest('.options-grid')
+    .querySelectorAll('.option-card')
+    .forEach(card => card.classList.remove('selected'));
+
+  // Select this card
+  el.classList.add('selected');
+
+  // Save the card's descriptive text to state
+  // data-value in HTML → el.dataset.value in JS (camelCase conversion)
+  state[field] = el.dataset.value;
+}
+
+
+// =============================================================================
+//  SCENE NAVIGATION
+//  The form is split into "scenes" (sections). Only one scene is visible
+//  at a time. nextScene() validates the current scene before advancing.
+// =============================================================================
+
+/**
+ * Move to a specific scene by index and update all progress indicators.
+ * @param {number} idx - Target scene index (0-5)
+ */
+function goToScene(idx) {
+  // Hide all scenes
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+
+  // Show the target scene (CSS animation plays automatically via .active)
+  document.getElementById('scene-' + idx).classList.add('active');
+
+  // Update progress bar width (each step = 100/TOTAL_STEPS %)
+  const pct = ((idx + 1) / TOTAL_STEPS) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // Update sidebar step tracker
+  document.querySelectorAll('#sidebar-steps .step-item').forEach(function(item, i) {
+    item.classList.remove('active', 'done');
+    if      (i < idx) item.classList.add('done');
+    else if (i === idx) item.classList.add('active');
+  });
+
+  // Update mobile progress dots
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const dot = document.getElementById('mob-' + i);
+    if (!dot) continue;
+    dot.classList.remove('active', 'done');
+    if      (i < idx) dot.classList.add('done');
+    else if (i === idx) dot.classList.add('active');
+  }
+}
+
+/**
+ * Validate the current scene and advance to the next one.
+ * @param {number} fromScene - The scene we're leaving
+ */
+function nextScene(fromScene) {
+  let valid = true;
+
+  // ── Scene 0: Name + Country ──────────────────────────────────────────────
+  if (fromScene === 0) {
+    const name    = document.getElementById('input-name').value.trim();
+    const country = document.getElementById('input-country').value;
+
+    if (!name) {
+      showErr('err-name');
+      document.getElementById('input-name').classList.add('error');
+      valid = false;
+    } else {
+      hideErr('err-name');
+      document.getElementById('input-name').classList.remove('error');
+      state.name = name; // save to state
+    }
+
+    if (!country) {
+      showErr('err-country');
+      valid = false;
+    } else {
+      hideErr('err-country');
+      state.country = country;
+    }
+  }
+
+  // ── Scene 1: Personality ─────────────────────────────────────────────────
+  else if (fromScene === 1) {
+    if (!state.personality) {
+      showErr('err-personality');
+      valid = false;
+    } else {
+      hideErr('err-personality');
+    }
+  }
+
+  // ── Scene 2: Dream + Work Style ──────────────────────────────────────────
+  else if (fromScene === 2) {
+    if (!state.dream_impact) {
+      showErr('err-dream');
+      valid = false;
+    } else {
+      hideErr('err-dream');
+    }
+
+    if (!state.work_style) {
+      showErr('err-workstyle');
+      valid = false;
+    } else {
+      hideErr('err-workstyle');
+    }
+  }
+
+  // ── Scene 3: Subjects ────────────────────────────────────────────────────
+  else if (fromScene === 3) {
+    if (tags.length === 0) {
+      showErr('err-subjects');
+      valid = false;
+    } else {
+      hideErr('err-subjects');
+      state.subjects = [...tags]; // copy the array into state
+    }
+  }
+
+  if (valid) goToScene(fromScene + 1);
+}
+
+/**
+ * Go back to the previous scene.
+ * @param {number} fromScene - The scene we're leaving
+ */
+function prevScene(fromScene) {
+  goToScene(fromScene - 1);
+}
+
+
+// =============================================================================
+//  ERROR HELPERS
+//  Add/remove the .show class to reveal or hide validation error messages.
+// =============================================================================
+function showErr(id) { document.getElementById(id).classList.add('show');    }
+function hideErr(id) { document.getElementById(id).classList.remove('show'); }
+
+
+// =============================================================================
+//  ICON HELPER
+//  Maps the icon_type strings from the AI response to actual SVG paths.
+//  This lets the AI pick a meaningful icon without knowing HTML/SVG.
+// =============================================================================
+/**
+ * Get an SVG string for a given icon type identifier.
+ * @param {string} type - Icon type key from the AI response
+ * @returns {string} SVG element HTML
+ */
+function getIconSVG(type) {
+  // Map of icon_type keys to SVG path data
+  const icons = {
+    briefcase: '<path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    palette:   '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+    users:     '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    chart:     '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    heart:     '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    globe:     '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    book:      '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    music:     '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    camera:    '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    feather:   '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>',
+    cpu:       '<rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+    leaf:      '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  };
+
+  // Build and return a full SVG element using the matching path
+  const pathData = icons[type] || icons.briefcase; // fallback to briefcase
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pathData}</svg>`;
+}
+
+
+// =============================================================================
+//  GENERATE ROADMAP — Main API Call
+//  Called when the user clicks "Generate My Roadmap" on scene 4.
+//  1. Validates scene 4 input
+//  2. Shows the result scene with skeletons
+//  3. POSTs data to our Flask /generate endpoint
+//  4. Renders the structured roadmap cards when data arrives
+// =============================================================================
+async function generateRoadmap() {
+  // ── Validate last field ──────────────────────────────────────────────────
+  const excitement = document.getElementById('input-excitement').value.trim();
+  if (!excitement) {
+    showErr('err-excitement');
+    document.getElementById('input-excitement').classList.add('error');
+    return;
+  }
+  hideErr('err-excitement');
+  document.getElementById('input-excitement').classList.remove('error');
+  state.excitement = excitement;
+
+  // ── Show loading state on the button ────────────────────────────────────
+  // .loading class → shows spinner, hides arrow (CSS handles the visual swap)
+  const btn = document.getElementById('generate-btn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  // ── Navigate to result scene immediately (skeletons are already there) ──
+  goToScene(5);
+  document.getElementById('result-name').textContent = state.name + "'s Roadmap";
+
+  // ── Make the API call using fetch() ─────────────────────────────────────
+  // fetch() is the modern browser API for HTTP requests.
+  // It returns a Promise — we use async/await to handle it cleanly.
+  // The try/catch/finally structure ensures:
+  //   try     → the happy path (everything works)
+  //   catch   → the error path (network fails, server errors)
+  //   finally → always runs (clean up loading state regardless of outcome)
+  try {
+    const response = await fetch('/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // JSON.stringify() converts our state object into a JSON string for the request body
+      body: JSON.stringify({
+        name:         state.name,
+        country:      state.country,
+        personality:  state.personality,
+        work_style:   state.work_style,
+        dream_impact: state.dream_impact,
+        subjects:     state.subjects.join(', '),
+        excitement:   state.excitement,
+      }),
+    });
+
+    // response.json() reads and parses the JSON body from Flask's jsonify() response
+    const data = await response.json();
+
+    // Check the HTTP status code — non-200 means something went wrong on the server
+    if (!response.ok) {
+      showResultError(data?.error || 'Something went wrong. Please try again.');
+      return;
+    }
+
+    // Render the appropriate content based on what the server returned
+    if (data.roadmap) {
+      renderRoadmap(data.roadmap);       // Structured JSON → rich cards
+    } else if (data.roadmap_raw) {
+      renderRawFallback(data.roadmap_raw); // Raw text fallback
+    } else {
+      showResultError(data?.error || 'No data returned. Please try again.');
+    }
+
+  } catch (networkError) {
+    // This catches actual network failures (offline, DNS error, etc.)
+    console.error('Fetch error:', networkError);
+    showResultError('Network error — check your internet connection and try again.');
+
+  } finally {
+    // Always clean up the loading state, whether we succeeded or failed
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+
+// =============================================================================
+//  RENDER FUNCTIONS
+//  These build the result screen's HTML dynamically from the AI JSON.
+//  We use createElement() and innerHTML rather than a template library
+//  to keep this as a single, dependency-free HTML file.
+// =============================================================================
+
+/**
+ * Render the full structured roadmap into the result box.
+ * @param {Object} roadmap - The parsed JSON object from the AI
+ */
+function renderRoadmap(roadmap) {
+  const box = document.getElementById('result-box');
+  box.innerHTML = ''; // clear skeleton loaders
+
+  // ── 1. Greeting banner ───────────────────────────────────────────────────
+  if (roadmap.greeting) {
+    const g = document.createElement('div');
+    g.className = 'result-greeting';
+    g.style.animationDelay = '0ms'; // first element appears immediately
+    g.textContent = roadmap.greeting;
+    box.appendChild(g);
+  }
+
+  // ── 2. Career path cards ─────────────────────────────────────────────────
+  const careers = Array.isArray(roadmap.careers) ? roadmap.careers : [];
+
+  if (careers.length > 0) {
+    const label = document.createElement('div');
+    label.className = 'result-section-label';
+    label.style.animationDelay = '80ms';
+    label.textContent = 'Career Paths Matched to You';
+    box.appendChild(label);
+  }
+
+  careers.forEach(function(career, i) {
+    const card = document.createElement('div');
+    card.className = 'career-card';
+    // Stagger each card's entrance animation by 120ms per card
+    card.style.animationDelay = (120 + i * 130) + 'ms';
+
+    // Build skill chips HTML from the skills array
+    const skillsHTML = (Array.isArray(career.skills) ? career.skills : [])
+      .map(skill => `<span class="skill-chip">${skill}</span>`)
+      .join('');
+
+    card.innerHTML = `
+      <div class="career-card-top">
+        <div class="career-icon">${getIconSVG(career.icon_type)}</div>
+        <div class="career-title">${career.title || 'Career Path'}</div>
+        <div class="career-badge">Path ${i + 1}</div>
+      </div>
+      <div class="career-body">
+        <p class="career-why">${career.why || ''}</p>
+        <div class="skills-label">Skills to Develop</div>
+        <div class="skills-wrap">${skillsHTML}</div>
+      </div>`;
+
+    box.appendChild(card);
+  });
+
+  // ── 3. Visual learning roadmap ───────────────────────────────────────────
+  const rm = roadmap.roadmap;
+  if (rm && Array.isArray(rm.phases) && rm.phases.length > 0) {
+
+    const rmLabel = document.createElement('div');
+    rmLabel.className = 'result-section-label';
+    rmLabel.style.animationDelay = (120 + careers.length * 130 + 40) + 'ms';
+    rmLabel.textContent = 'Your Learning Roadmap';
+    box.appendChild(rmLabel);
+
+    const rmWrap = document.createElement('div');
+    rmWrap.className = 'roadmap-wrap';
+    rmWrap.style.animationDelay = (120 + careers.length * 130 + 80) + 'ms';
+
+    // Roadmap header
+    const rmHeader = document.createElement('div');
+    rmHeader.className = 'roadmap-header';
+    rmHeader.innerHTML = `
+      <div class="roadmap-header-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="roadmap-title">${rm.title || 'Your 6-Month Learning Journey'}</div>
+        <div class="roadmap-sub">Step-by-step — built around your interests and goals</div>
+      </div>`;
+    rmWrap.appendChild(rmHeader);
+
+    // Phases list
+    const phasesContainer = document.createElement('div');
+    phasesContainer.className = 'roadmap-phases';
+
+    rm.phases.forEach(function(phase) {
+      const phaseEl = document.createElement('div');
+      phaseEl.className = 'phase-item';
+      phaseEl.setAttribute('data-phase', phase.phase); // used by CSS for colour theming
+
+      // Build "what you'll learn" list items
+      const learnItems = (Array.isArray(phase.what_you_learn) ? phase.what_you_learn : [])
+        .map(item => `
+          <div class="phase-learn-item">
+            <div class="phase-learn-dot"></div>
+            <span>${item}</span>
+          </div>`)
+        .join('');
+
+      phaseEl.innerHTML = `
+        <div class="phase-left">
+          <div class="phase-num">${phase.phase}</div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-right">
+          <div class="phase-duration">${phase.duration || ''}</div>
+          <div class="phase-title">${phase.title || ''}</div>
+          <div class="phase-desc">${phase.description || ''}</div>
+          <div class="phase-learn-list">${learnItems}</div>
+          <div class="phase-milestone">
+            <div class="milestone-icon">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            ${phase.milestone || ''}
+          </div>
+        </div>`;
+
+      phasesContainer.appendChild(phaseEl);
+    });
+
+    rmWrap.appendChild(phasesContainer);
+    box.appendChild(rmWrap);
+  }
+
+  // ── 4. "Start This Week" action card ────────────────────────────────────
+  if (roadmap.start_now) {
+    const totalDelay = 120 + careers.length * 130 + 200;
+    const sn = document.createElement('div');
+    sn.className = 'start-now-card';
+    sn.style.animationDelay = totalDelay + 'ms';
+    sn.innerHTML = `
+      <div class="start-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="start-label">Start This Week</div>
+        <div class="start-text">${roadmap.start_now}</div>
+      </div>`;
+    box.appendChild(sn);
+  }
+}
+
+/**
+ * Fallback renderer — used when AI returns raw text instead of JSON.
+ * @param {string} text - Raw text from the AI
+ */
+function renderRawFallback(text) {
+  const box = document.getElementById('result-box');
+  box.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'career-card';
+  card.style.cssText = 'display:block; padding:18px; animation-delay:0ms;';
+
+  // Split by newline and render each line as a paragraph
+  text.split('\n')
+      .filter(line => line.trim())
+      .forEach(function(line) {
+        const p = document.createElement('p');
+        p.style.cssText = 'font-size:0.84rem; line-height:1.65; margin-bottom:7px; color:var(--gray-800);';
+        p.textContent = line;
+        card.appendChild(p);
+      });
+
+  box.appendChild(card);
+}
+
+/**
+ * Show an error message inside the result box.
+ * @param {string} msg - Human-readable error description
+ */
+function showResultError(msg) {
+  const box = document.getElementById('result-box');
+  box.innerHTML = `
+    <div class="career-card" style="display:block; padding:20px; animation-delay:0ms;">
+      <p style="color:var(--danger); font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        ${msg}
+      </p>
+      <p style="font-size:0.76rem; color:var(--gray-400); margin-top:7px;">
+        Press "Start Over" to try again.
+      </p>
+    </div>`;
+}
+
+
+// =============================================================================
+//  RESTART — Reset everything back to step 1
+// =============================================================================
+function restart() {
+  // Clear state
+  state.name         = '';
+  state.country      = '';
+  state.personality  = '';
+  state.dream_impact = '';
+  state.work_style   = '';
+  state.subjects     = [];
+  state.excitement   = '';
+
+  // Clear tags array and re-render (removes all chips)
+  tags.length = 0;
+  renderTags();
+
+  // Reset all form inputs
+  document.getElementById('input-name').value       = '';
+  document.getElementById('input-country').value    = '';
+  document.getElementById('input-excitement').value = '';
+
+  // Deselect all option cards
+  document.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+
+  // Reset result box to skeletons
+  document.getElementById('result-box').innerHTML = `
+    <div class="skeleton-block">
+      <div class="skeleton-line" style="width:80%; height:14px;"></div>
+      <div class="skeleton-line" style="width:60%;"></div>
+    </div>
+    <div class="skeleton-block">
+      <div class="skeleton-line" style="width:55%; height:13px;"></div>
+      <div class="skeleton-line" style="width:88%;"></div>
+      <div class="skeleton-line" style="width:70%;"></div>
+    </div>`;
+
+  // Return to first scene
+  goToScene(0);
+}
+
+
+// =============================================================================
+//  KEYBOARD SHORTCUTS
+// =============================================================================
+// Allow pressing Enter in the name field to advance to the next scene
+document.getElementById('input-name').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') nextScene(0);
+});
+
+</script>
+</body>
+</html>

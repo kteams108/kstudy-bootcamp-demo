@@ -1,0 +1,34 @@
+# Python cache / bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Environment / secrets
+.env
+.env.*.local
+
+# Logs
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.vscode/
+.idea/
+.pytest_cache/
+.mypy_cache/
+
+# Node / frontend (if ever added)
+node_modules/
+
+# Cursor / tooling
+.cursor/
+
